@@ -1,0 +1,19 @@
+main { max-width: 640px; margin: 0 auto; height: 100svh; display: flex; flex-direction: column; padding: 12px; box-sizing: border-box; gap: 8px; }
+header { display: flex; justify-content: space-between; align-items: center; }
+h1 { margin: 0; font-size: 1.4rem; }
+.me { color: #000; padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: .85rem; }
+.gate { margin: auto; text-align: center; display: grid; gap: 16px; }
+.err { color: #f66; }
+.meter { height: 4px; background: #8884; border-radius: 2px; overflow: hidden; }
+.meter div { height: 100%; width: 0; background: #4c8; }
+.list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.hint { opacity: .6; text-align: center; margin-top: 2rem; }
+.msg { display: flex; gap: 8px; align-items: flex-end; max-width: 85%; }
+.msg.mine { align-self: flex-end; flex-direction: row-reverse; }
+.dot { width: 18px; height: 18px; border-radius: 50%; flex: none; }
+.bubble { border: 2px solid; border-radius: 14px; padding: 6px 12px; overflow-wrap: anywhere; }
+form { display: flex; gap: 8px; }
+input { flex: 1; padding: 10px; border-radius: 8px; border: 1px solid #8886; font: inherit; background: transparent; color: inherit; }
+button { padding: 10px 16px; border-radius: 8px; border: 0; font: inherit; background: #4c8; color: #000; cursor: pointer; }
+button:disabled { opacity: .4; cursor: default; }
+small { opacity: .6; }

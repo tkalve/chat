@@ -9,8 +9,8 @@ const sig = encode(payload, fs)
 const lead = Math.round(fs * 0.337)
 const all = new Float32Array(lead + sig.length + fs)
 for (let i = 0; i < all.length; i++) {
-  const s = i >= lead && i - lead < sig.length ? sig[i - lead] * 0.15 : 0
-  all[i] = s + (Math.random() - 0.5) * 0.08
+  const s = i >= lead && i - lead < sig.length ? sig[i - lead] * 0.02 : 0
+  all[i] = s + (Math.random() - 0.5) * 0.04 + 0.1 * Math.sin(i * 0.013) + 0.05 * Math.sin(i * 0.1)
 }
 let got = ''
 const d = new Decoder(fs, (p) => (got += new TextDecoder().decode(p)))

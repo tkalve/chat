@@ -6,6 +6,7 @@ export const BASE_HZ = 1600
 export const STEP_HZ = 200
 export const MAX_PAYLOAD = 64
 const PREAMBLE = [0, 15, 0, 15, 0, 15]
+const MIN_CONF = 0.3
 const FADE_S = 0.004
 const CHIRP_S = 0.25
 
@@ -36,7 +37,7 @@ export function airtimeSeconds(payloadBytes: number): number {
   return CHIRP_S + (PREAMBLE.length + (payloadBytes + 2) * 2) * SYMBOL_S
 }
 
-export function encode(payload: Uint8Array, sampleRate: number, amplitude = 0.6): Float32Array {
+export function encode(payload: Uint8Array, sampleRate: number, amplitude = 0.9): Float32Array {
   const symbols = frameSymbols(payload)
   const n = Math.round(SYMBOL_S * sampleRate)
   const chirpN = Math.round(CHIRP_S * sampleRate)
@@ -83,11 +84,9 @@ export class Decoder {
   /** Tone index and how purely it dominates the window (0..1). */
   private tone(at: number): { sym: number; conf: number } {
     const { buf, n, coeffs } = this
-    let energy = 0
-    for (let i = 0; i < n; i++) energy += buf[at + i] * buf[at + i]
-    if (energy / n < 1e-6) return { sym: -1, conf: 0 }
     let best = -1
     let bestP = 0
+    let sumP = 0
     for (let k = 0; k < 16; k++) {
       const c = coeffs[k]
       let s1 = 0
@@ -98,19 +97,22 @@ export class Decoder {
         s1 = s
       }
       const p = s1 * s1 + s2 * s2 - c * s1 * s2
+      sumP += p
       if (p > bestP) {
         bestP = p
         best = k
       }
     }
-    return { sym: best, conf: bestP / ((n / 2) * energy) }
+    // Dominance among our 16 tones only, so out-of-band noise (hum, voices) doesn't hide a quiet signal
+    if (sumP < 1e-9 * (n / 2) * (n / 2)) return { sym: -1, conf: 0 }
+    return { sym: best, conf: bestP / sumP }
   }
 
   private matchesPreamble(at: number): number {
     let total = 0
     for (let i = 0; i < PREAMBLE.length; i++) {
       const t = this.tone(at + i * this.n)
-      if (t.sym !== PREAMBLE[i] || t.conf < 0.45) return 0
+      if (t.sym !== PREAMBLE[i] || t.conf < MIN_CONF) return 0
       total += t.conf
     }
     return total
@@ -139,7 +141,7 @@ export class Decoder {
     const preLen = PREAMBLE.length * n
     while (this.pos + preLen + n <= this.buf.length) {
       const first = this.tone(this.pos)
-      if (first.sym !== 0 || first.conf < 0.45 || !this.matchesPreamble(this.pos)) {
+      if (first.sym !== 0 || first.conf < MIN_CONF || !this.matchesPreamble(this.pos)) {
         this.pos += scan
         continue
       }
